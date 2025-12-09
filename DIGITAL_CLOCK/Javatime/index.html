@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Digital Clock</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            background-image: url('./images/world-map.png');  /* Updated path */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #1a1a1a; /* Fallback color if image fails to load */
+        }
+
+        .clock-container {
+            background: rgba(0, 0, 0, 0.7); /* Make background more opaque */
+            padding: 2rem 4rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            min-width: 300px;
+        }
+
+        #clock {
+            font-size: 4rem;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .date {
+            color: #ffffff;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        .format-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .toggle-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .timezone-select {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .timezone-select optgroup {
+            background: #2c3e50;
+            font-weight: bold;
+            padding: 5px;
+        }
+
+        .timezone-select option {
+            padding: 5px;
+            background: #34495e;
+        }
+
+        .timezone-select option:hover {
+            background: #3498db;
+        }
+
+        .flag-container {
+            width: 120px;
+            height: 80px;
+            margin: 0 auto 20px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .flag-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .custom-time-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .time-input {
+            padding: 8px;
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .time-input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .custom-time-btn {
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .custom-time-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <select id="timezoneSelect" class="timezone-select">
+        <optgroup label="Africa">
+            <option value="Africa/Cairo">Egypt (EET)</option>
+            <option value="Africa/Lagos">Nigeria (WAT)</option>
+            <option value="Africa/Johannesburg">South Africa (SAST)</option>
+            <option value="Africa/Nairobi">Kenya (EAT)</option>
+        </optgroup>
+        <optgroup label="Americas">
+            <option value="America/New_York">USA - New York (EST/EDT)</option>
+            <option value="America/Chicago">USA - Chicago (CST/CDT)</option>
+            <option value="America/Los_Angeles">USA - Los Angeles (PST/PDT)</option>
+            <option value="America/Toronto">Canada - Toronto (EST/EDT)</option>
+            <option value="America/Vancouver">Canada - Vancouver (PST/PDT)</option>
+            <option value="America/Mexico_City">Mexico (CST/CDT)</option>
+            <option value="America/Sao_Paulo">Brazil (BRT)</option>
+            <option value="America/Argentina/Buenos_Aires">Argentina (ART)</option>
+        </optgroup>
+        <optgroup label="Asia">
+            <option value="Asia/Tokyo">Japan (JST)</option>
+            <option value="Asia/Shanghai">China (CST)</option>
+            <option value="Asia/Seoul">South Korea (KST)</option>
+            <option value="Asia/Kolkata">India (IST)</option>
+            <option value="Asia/Dubai">UAE (GST)</option>
+            <option value="Asia/Singapore">Singapore (SGT)</option>
+            <option value="Asia/Bangkok">Thailand (ICT)</option>
+            <option value="Asia/Manila">Philippines (PST)</option>
+            <option value="Asia/Jakarta">Indonesia (WIB)</option>
+            <option value="Asia/Ho_Chi_Minh">Vietnam (ICT)</option>
+        </optgroup>
+        <optgroup label="Europe">
+            <option value="Europe/London">UK (BST/GMT)</option>
+            <option value="Europe/Paris">France (CET/CEST)</option>
+            <option value="Europe/Berlin">Germany (CET/CEST)</option>
+            <option value="Europe/Rome">Italy (CET/CEST)</option>
+            <option value="Europe/Madrid">Spain (CET/CEST)</option>
+            <option value="Europe/Moscow">Russia (MSK)</option>
+            <option value="Europe/Amsterdam">Netherlands (CET/CEST)</option>
+            <option value="Europe/Stockholm">Sweden (CET/CEST)</option>
+        </optgroup>
+        <optgroup label="Oceania">
+            <option value="Australia/Sydney">Australia - Sydney (AEST/AEDT)</option>
+            <option value="Australia/Melbourne">Australia - Melbourne (AEST/AEDT)</option>
+            <option value="Australia/Perth">Australia - Perth (AWST)</option>
+            <option value="Pacific/Auckland">New Zealand (NZST/NZDT)</option>
+        </optgroup>
+        <optgroup label="Other">
+            <option value="UTC">UTC (GMT)</option>
+        </optgroup>
+    </select>
+
+    <div class="format-toggle">
+        <button id="formatToggle" class="toggle-btn">Switch to 12-hour</button>
+    </div>
+    <div class="clock-container">
+        <div class="flag-container">
+            <img id="flagImage" src="https://flagcdn.com/w80/un.png" alt="Country Flag">
+        </div>
+        <div id="clock">00:00:00</div>
+        <div id="date" class="date">Monday, January 1, 2024</div>
+        <div class="custom-time-container">
+            <input type="datetime-local" id="customDateTime" class="time-input">
+            <button id="setCustomTime" class="custom-time-btn">Set Custom Time</button>
+            <button id="resetTime" class="custom-time-btn">Reset to Current Time</button>
+        </div>
+    </div>
+
+    <script>
+    let is24Hour = true;
+    // customBaseMs: the milliseconds timestamp the user set (initial instant)
+    // customStartMs: Date.now() when the user pressed Set (used to advance time)
+    let customBaseMs = null;
+    let customStartMs = null;
+    const toggleBtn = document.getElementById('formatToggle');
+    const timezoneSelect = document.getElementById('timezoneSelect');
+    const customDateTimeInput = document.getElementById('customDateTime');
+    const setCustomTimeBtn = document.getElementById('setCustomTime');
+    const resetTimeBtn = document.getElementById('resetTime');
+
+    const flagUrls = {
+        // Asia
+        'Asia/Kolkata': 'https://flagcdn.com/w80/in.png',
+        'Asia/Tokyo': 'https://flagcdn.com/w80/jp.png',
+        'Asia/Shanghai': 'https://flagcdn.com/w80/cn.png',
+        'Asia/Seoul': 'https://flagcdn.com/w80/kr.png',
+        'Asia/Dubai': 'https://flagcdn.com/w80/ae.png',
+        'Asia/Singapore': 'https://flagcdn.com/w80/sg.png',
+        'Asia/Bangkok': 'https://flagcdn.com/w80/th.png',
+        'Asia/Manila': 'https://flagcdn.com/w80/ph.png',
+        'Asia/Jakarta': 'https://flagcdn.com/w80/id.png',
+        'Asia/Ho_Chi_Minh': 'https://flagcdn.com/w80/vn.png',
+
+        // Americas
+        'America/New_York': 'https://flagcdn.com/w80/us.png',
+        'America/Chicago': 'https://flagcdn.com/w80/us.png',
+        'America/Los_Angeles': 'https://flagcdn.com/w80/us.png',
+        'America/Toronto': 'https://flagcdn.com/w80/ca.png',
+        'America/Vancouver': 'https://flagcdn.com/w80/ca.png',
+        'America/Mexico_City': 'https://flagcdn.com/w80/mx.png',
+        'America/Sao_Paulo': 'https://flagcdn.com/w80/br.png',
+        'America/Argentina/Buenos_Aires': 'https://flagcdn.com/w80/ar.png',
+
+        // Europe
+        'Europe/London': 'https://flagcdn.com/w80/gb.png',
+        'Europe/Paris': 'https://flagcdn.com/w80/fr.png',
+        'Europe/Berlin': 'https://flagcdn.com/w80/de.png',
+        'Europe/Rome': 'https://flagcdn.com/w80/it.png',
+        'Europe/Madrid': 'https://flagcdn.com/w80/es.png',
+        'Europe/Moscow': 'https://flagcdn.com/w80/ru.png',
+        'Europe/Amsterdam': 'https://flagcdn.com/w80/nl.png',
+        'Europe/Stockholm': 'https://flagcdn.com/w80/se.png',
+
+        // Africa
+        'Africa/Cairo': 'https://flagcdn.com/w80/eg.png',
+        'Africa/Lagos': 'https://flagcdn.com/w80/ng.png',
+        'Africa/Johannesburg': 'https://flagcdn.com/w80/za.png',
+        'Africa/Nairobi': 'https://flagcdn.com/w80/ke.png',
+
+        // Oceania
+        'Australia/Sydney': 'https://flagcdn.com/w80/au.png',
+        'Australia/Melbourne': 'https://flagcdn.com/w80/au.png',
+        'Australia/Perth': 'https://flagcdn.com/w80/au.png',
+        'Pacific/Auckland': 'https://flagcdn.com/w80/nz.png',
+
+        // Default
+        'UTC': 'https://flagcdn.com/w80/un.png'
+    };
+
+    function toggleFormat() {
+        is24Hour = !is24Hour;
+        toggleBtn.textContent = is24Hour ? 'Switch to 12-hour' : 'Switch to 24-hour';
+        toggleBtn.classList.toggle('active');
+        updateClock();
+    }
+
+    function updateClock() {
+        // Calculate an absolute "now". If a custom time is set, advance from the base timestamp
+        // by the elapsed milliseconds since the user pressed Set. Otherwise use the real now.
+        const now = (customBaseMs !== null && customStartMs !== null)
+            ? new Date(customBaseMs + (Date.now() - customStartMs))
+            : new Date();
+        const timezone = timezoneSelect.value;
+
+        const timeOptions = {
+            timeZone: timezone,
+            hour12: !is24Hour,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        };
+
+        const dateOptions = {
+            timeZone: timezone,
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        };
+
+        try {
+            // Use Intl.DateTimeFormat directly for consistent behavior across browsers
+            const timeFormatter = new Intl.DateTimeFormat('en-US', timeOptions);
+            const dateFormatter = new Intl.DateTimeFormat('en-US', dateOptions);
+
+            const time = timeFormatter.format(now);
+            const date = dateFormatter.format(now);
+
+            document.getElementById('clock').textContent = time;
+            document.getElementById('date').textContent = date;
+        } catch (e) {
+            console.error('Error updating clock:', e);
+            // Fallback display if timezone is not supported
+            document.getElementById('clock').textContent = "Time unavailable";
+            document.getElementById('date').textContent = "Date unavailable";
+        }
+    }
+
+    function updateBackground() {
+        const selectedTimezone = timezoneSelect.value;
+        const flagUrl = flagUrls[selectedTimezone] || flagUrls['UTC'];
+        document.getElementById('flagImage').src = flagUrl;
+    }
+
+    function setCustomDateTime() {
+        // Interpret the user's input as a wall-clock in the selected timezone.
+        // This ensures that when a user enters e.g. "2025-12-07T09:00" and selects
+        // "Asia/Kolkata" the clock shows 09:00 in that timezone rather than
+        // treating the input as the browser's local time.
+        const inputValue = customDateTimeInput.value.trim();
+        if (!inputValue) return;
+
+        function parseDateTimeInTimeZone(value, timeZone) {
+            // Normalize simple datetime-local shape: YYYY-MM-DDTHH:mm
+            const isoLike = value.replace(/\s+/, 'T');
+            const dm = isoLike.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+            if (!dm) {
+                // Fallback: let Date try to parse other formats
+                const d = new Date(isoLike);
+                return isNaN(d.getTime()) ? NaN : d.getTime();
+            }
+
+            const year = Number(dm[1]);
+            const month = Number(dm[2]);
+            const day = Number(dm[3]);
+            const hour = Number(dm[4]);
+            const minute = Number(dm[5]);
+
+            // Create a UTC timestamp as if those components were UTC
+            const asUTC = Date.UTC(year, month - 1, day, hour, minute, 0);
+
+            // Use Intl to find what the timezone's local time is for that UTC instant,
+            // then compute the offset and adjust so that the returned epoch represents
+            // the moment when the target timezone's wall-clock equals the user's input.
+            const fmt = new Intl.DateTimeFormat('en-US', {
+                timeZone: timeZone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            const parts = fmt.formatToParts(asUTC).reduce((acc, p) => {
+                if (p.type !== 'literal') acc[p.type] = p.value; return acc;
+            }, {});
+
+            const tzAsUTC = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+            const offset = tzAsUTC - asUTC;
+
+            // The epoch when the timezone's local clock equals the provided components
+            // is asUTC - offset.
+            return asUTC - offset;
+        }
+
+        const timezone = timezoneSelect.value || 'UTC';
+        const ms = parseDateTimeInTimeZone(inputValue, timezone);
+        if (isNaN(ms)) {
+            console.warn('Could not parse datetime input value:', customDateTimeInput.value);
+            return;
+        }
+
+        customBaseMs = ms;
+        customStartMs = Date.now();
+        updateClock();
+    }
+
+    function resetToCurrentTime() {
+        customBaseMs = null;
+        customStartMs = null;
+        customDateTimeInput.value = '';
+        updateClock();
+    }
+
+    // Event Listeners
+    toggleBtn.addEventListener('click', toggleFormat);
+    timezoneSelect.addEventListener('change', () => {
+        updateClock();
+        updateBackground();
+    });
+    setCustomTimeBtn.addEventListener('click', setCustomDateTime);
+    resetTimeBtn.addEventListener('click', resetToCurrentTime);
+
+    // Initialize clock and background
+    setInterval(updateClock, 1000);
+    updateClock();
+    updateBackground();
+
+    // Set default timezone
+    try {
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (timezoneSelect.querySelector(`option[value="${userTimezone}"]`)) {
+            timezoneSelect.value = userTimezone;
+            updateBackground();
+        }
+    } catch (e) {
+        console.log('Could not detect user timezone');
+    }
+</script>
+</body>
+</html>
